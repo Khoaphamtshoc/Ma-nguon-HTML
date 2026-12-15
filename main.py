@@ -547,8 +547,6 @@ def launch_gui() -> None:
 
     root = tk.Tk()
     root.title(f"{APP_NAME} — {VERSION}")
-    root.geometry("840x650")
-    root.minsize(700, 560)
     root.configure(bg="#f3f6fb")
 
     style = ttk.Style(root)
@@ -558,10 +556,10 @@ def launch_gui() -> None:
         pass
     style.configure("TFrame", background="#f3f6fb")
     style.configure("Card.TFrame", background="#ffffff")
-    style.configure("Title.TLabel", background="#f3f6fb", foreground="#14233b", font=("Segoe UI", 22, "bold"))
+    style.configure("Title.TLabel", background="#f3f6fb", foreground="#14233b", font=("Segoe UI", 20, "bold"))
     style.configure("Sub.TLabel", background="#f3f6fb", foreground="#58677e", font=("Segoe UI", 10))
     style.configure("Card.TLabel", background="#ffffff", foreground="#27364d", font=("Segoe UI", 10))
-    style.configure("Primary.TButton", font=("Segoe UI", 10, "bold"), padding=(15, 9))
+    style.configure("Primary.TButton", font=("Segoe UI", 10, "bold"), padding=(15, 8))
     style.configure("TButton", padding=(10, 7))
 
     events: queue.Queue[dict] = queue.Queue()
@@ -571,52 +569,69 @@ def launch_gui() -> None:
     page_count = 0
     asset_count = 0
 
-    outer = ttk.Frame(root, padding=24)
+    outer = ttk.Frame(root, padding=(20, 16))
     outer.pack(fill="both", expand=True)
-    ttk.Label(outer, text="Tải website để xem offline", style="Title.TLabel").pack(anchor="w")
-    ttk.Label(outer, text="Lưu trang chủ, tối đa hai cấp trang con và các tài nguyên cần thiết vào máy tính.", style="Sub.TLabel").pack(anchor="w", pady=(4, 18))
+    ttk.Label(outer, text="Tải website để xem offline", style="Title.TLabel").pack(side="top", anchor="w")
+    sub_label = ttk.Label(
+        outer,
+        text="Lưu trang chủ, tối đa hai cấp trang con và các tài nguyên cần thiết vào máy tính.",
+        style="Sub.TLabel",
+        wraplength=600,
+    )
+    sub_label.pack(side="top", anchor="w", fill="x", pady=(2, 12))
 
-    card = ttk.Frame(outer, style="Card.TFrame", padding=18)
-    card.pack(fill="x")
-    ttk.Label(card, text="Địa chỉ website", style="Card.TLabel").grid(row=0, column=0, sticky="w", pady=(0, 6))
+    card = ttk.Frame(outer, style="Card.TFrame", padding=(16, 14))
+    card.pack(side="top", fill="x")
+    ttk.Label(card, text="Địa chỉ website", style="Card.TLabel").grid(row=0, column=0, sticky="w", pady=(0, 4))
     url_var = tk.StringVar()
     url_entry = ttk.Entry(card, textvariable=url_var, font=("Segoe UI", 11))
-    url_entry.grid(row=1, column=0, columnspan=3, sticky="ew", ipady=6)
+    url_entry.grid(row=1, column=0, columnspan=3, sticky="ew", ipady=5)
     url_entry.insert(0, "https://")
-    ttk.Label(card, text="Thư mục lưu", style="Card.TLabel").grid(row=2, column=0, sticky="w", pady=(16, 6))
+    ttk.Label(card, text="Thư mục lưu", style="Card.TLabel").grid(row=2, column=0, sticky="w", pady=(12, 4))
     output_var = tk.StringVar(value=str(Path.cwd() / "website_offline_output"))
     output_entry = ttk.Entry(card, textvariable=output_var, font=("Segoe UI", 10))
-    output_entry.grid(row=3, column=0, columnspan=2, sticky="ew", ipady=5)
+    output_entry.grid(row=3, column=0, columnspan=2, sticky="ew", ipady=4)
     def browse() -> None:
         selected = filedialog.askdirectory(title="Chọn thư mục lưu website")
         if selected:
             output_var.set(selected)
     browse_button = ttk.Button(card, text="Chọn thư mục…", command=browse)
     browse_button.grid(row=3, column=2, sticky="ew", padx=(8, 0))
-    ttk.Label(card, text="Độ sâu trang con (0–2)", style="Card.TLabel").grid(row=4, column=0, sticky="w", pady=(16, 6))
+    ttk.Label(card, text="Độ sâu trang con (0–2)", style="Card.TLabel").grid(row=4, column=0, sticky="w", pady=(12, 4))
+    depth_row = ttk.Frame(card, style="Card.TFrame")
+    depth_row.grid(row=5, column=0, columnspan=3, sticky="ew")
     depth_var = tk.IntVar(value=2)
-    depth_spin = ttk.Spinbox(card, from_=0, to=2, width=8, textvariable=depth_var)
-    depth_spin.grid(row=5, column=0, sticky="w")
-    ttk.Label(card, text="Mặc định tối đa 1.000 trang HTML; tài nguyên từ CDN cũng được lưu nếu tải được.", style="Card.TLabel").grid(row=5, column=1, columnspan=2, sticky="w", padx=(12, 0))
+    depth_spin = ttk.Spinbox(depth_row, from_=0, to=2, width=8, textvariable=depth_var)
+    depth_spin.pack(side="left")
+    note_label = ttk.Label(
+        depth_row,
+        text="Mặc định tối đa 1.000 trang HTML; tài nguyên từ CDN cũng được lưu nếu tải được.",
+        style="Card.TLabel",
+        wraplength=460,
+    )
+    note_label.pack(side="left", fill="x", expand=True, padx=(12, 0))
     card.columnconfigure(0, weight=1)
     card.columnconfigure(1, weight=1)
 
     status_var = tk.StringVar(value="Sẵn sàng")
-    ttk.Label(outer, textvariable=status_var, style="Sub.TLabel").pack(anchor="w", pady=(16, 6))
+    status_label = ttk.Label(outer, textvariable=status_var, style="Sub.TLabel", wraplength=600)
+    status_label.pack(side="top", anchor="w", fill="x", pady=(12, 4))
     progress = ttk.Progressbar(outer, mode="indeterminate", length=300)
-    progress.pack(fill="x")
+    progress.pack(side="top", fill="x")
     stats_var = tk.StringVar(value="0 trang  •  0 tài nguyên")
-    ttk.Label(outer, textvariable=stats_var, style="Sub.TLabel").pack(anchor="w", pady=(6, 10))
-    log_frame = ttk.Frame(outer, style="Card.TFrame", padding=10)
-    log_frame.pack(fill="both", expand=True)
-    log_box = tk.Text(log_frame, height=10, wrap="word", relief="flat", bg="#ffffff", fg="#334155", font=("Consolas", 9), padx=8, pady=8)
+    ttk.Label(outer, textvariable=stats_var, style="Sub.TLabel").pack(side="top", anchor="w", pady=(4, 8))
+
+    # Đóng gói hàng nút ở đáy trước vùng log để nút không bị đẩy khuất khi thu nhỏ cửa sổ.
+    button_row = ttk.Frame(outer, style="TFrame")
+    button_row.pack(side="bottom", fill="x", pady=(12, 0))
+
+    log_frame = ttk.Frame(outer, style="Card.TFrame", padding=8)
+    log_frame.pack(side="top", fill="both", expand=True)
+    log_box = tk.Text(log_frame, height=5, wrap="word", relief="flat", bg="#ffffff", fg="#334155", font=("Consolas", 9), padx=8, pady=6)
     log_box.pack(side="left", fill="both", expand=True)
     scrollbar = ttk.Scrollbar(log_frame, orient="vertical", command=log_box.yview)
     scrollbar.pack(side="right", fill="y")
     log_box.configure(yscrollcommand=scrollbar.set, state="disabled")
-
-    button_row = ttk.Frame(outer, style="TFrame")
-    button_row.pack(fill="x", pady=(14, 0))
     def append_log(message: str) -> None:
         log_box.configure(state="normal")
         log_box.insert("end", message + "\n")
@@ -726,6 +741,32 @@ def launch_gui() -> None:
         except queue.Empty:
             pass
         root.after(120, poll_events)
+
+    last_wrap_width = 0
+
+    def update_wraplength(event: tk.Event) -> None:
+        nonlocal last_wrap_width
+        if event.widget is not outer or event.width == last_wrap_width:
+            return
+        last_wrap_width = event.width
+        available = max(260, event.width - 48)
+        sub_label.configure(wraplength=available)
+        status_label.configure(wraplength=available)
+        note_label.configure(wraplength=max(180, available - 140))
+
+    outer.bind("<Configure>", update_wraplength)
+
+    root.update_idletasks()
+    req_w = root.winfo_reqwidth()
+    req_h = root.winfo_reqheight()
+    screen_w = root.winfo_screenwidth()
+    screen_h = root.winfo_screenheight()
+    min_w = min(max(620, req_w), max(480, screen_w - 40))
+    min_h = min(req_h + 24, max(420, screen_h - 60))
+    root.minsize(min_w, min_h)
+    init_w = min(max(840, min_w + 80), max(620, screen_w - 60))
+    init_h = min(max(660, min_h + 90), max(500, screen_h - 80))
+    root.geometry(f"{init_w}x{init_h}")
 
     root.protocol("WM_DELETE_WINDOW", lambda: (cancel.set() if is_running else None, root.destroy()))
     root.after(120, poll_events)

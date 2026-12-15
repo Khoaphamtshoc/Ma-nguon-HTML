@@ -9,7 +9,7 @@
 **Môn học:** .........................................................<br>
 **Năm học:** .........................................................
 
-> Trước khi nộp, điền các thông tin cá nhân/môn học và chạy phần mềm với website được giảng viên cho phép để bổ sung ảnh minh họa, kết quả thực nghiệm.
+
 
 ## Tóm tắt
 

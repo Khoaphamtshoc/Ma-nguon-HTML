@@ -25,6 +25,17 @@ from bs4 import BeautifulSoup
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
+
+def configure_console_encoding() -> None:
+    """Giữ đầu ra tiếng Việt dùng được trong terminal Windows không bật UTF-8."""
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is not None:
+            try:
+                reconfigure(encoding="utf-8", errors="replace")
+            except (OSError, ValueError):
+                pass
+
 APP_NAME = "Tải Website Offline"
 VERSION = "1.0.0"
 USER_AGENT = f"WebsiteOfflineDownloader/{VERSION} (student project)"
@@ -785,6 +796,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main() -> int:
+    configure_console_encoding()
     parser = build_parser()
     args = parser.parse_args()
     if args.timeout < 1 or args.max_pages < 1:

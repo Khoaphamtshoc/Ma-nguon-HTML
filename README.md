@@ -91,4 +91,4 @@ ket_qua/
 
 - `main.py`: ứng dụng Tkinter, CLI, crawler, xử lý URL và ghi kết quả.
 - `requirements.txt`: thư viện Python cần cài.
-- `BAO_CAO_DO_AN.md`: báo cáo, thiết kế, thuật toán và kịch bản trình bày.
+- `File.md`: báo cáo, thiết kế, thuật toán và kịch bản trình bày.
